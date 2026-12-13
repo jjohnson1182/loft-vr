@@ -85,7 +85,8 @@ header p{margin:6px 0 0;color:var(--mute)}
 <div><strong>Stick while dragging</strong>rotate the piece 45°</div>
 <div><strong>X button</strong>next layout</div>
 <div><strong>Y button</strong>pull the bed out or in</div>
-<div><strong>A button</strong>labels on or off</div>
+<div><strong>A button</strong>labels on or off (they start off in VR)</div>
+<div><strong>B button</strong>jump back to the doorway</div>
 </div>
 <div class="grid">
 <div><h3>Layout 1</h3><ul><li>Turtle and rabbit unit under the window: 6′ × 2′ × 2′ enclosure on a 26″ stand, rabbit bays below</li><li>Hanging chair in the southwest corner</li><li>Sofa on the south wall, 42″–133″</li></ul></div>
@@ -291,7 +292,7 @@ const vrCam=new T.PerspectiveCamera(70,1,0.05,100);dolly.add(vrCam);
 const placeDolly=()=>{dolly.position.set(212,0,95);dolly.rotation.set(0,PI/2,0)};placeDolly();
 const hudC=document.createElement('canvas');hudC.width=512;hudC.height=256;const hudT=new T.CanvasTexture(hudC);
 const hud=new T.Mesh(new T.PlaneGeometry(0.2,0.1),new T.MeshBasicMaterial({map:hudT,transparent:true}));hud.position.set(0,0.09,-0.06);hud.rotation.x=-0.5;
-function drawHud(){const k=hudC.getContext('2d');k.clearRect(0,0,512,256);k.fillStyle='rgba(17,17,17,.88)';k.fillRect(0,0,512,256);k.fillStyle='#ffe600';k.fillRect(0,0,512,8);k.fillStyle='#fff';k.font='700 30px "Hanken Grotesk",sans-serif';k.fillText('Layout '+(si+1)+' of 3',22,52);k.font='500 23px "Hanken Grotesk",sans-serif';k.fillText(NAMES[si].split(' · ')[1],22,88);k.fillStyle='#cfcfcb';['X next layout · Y bed '+(bedOn?'in':'out')+' · A labels','Trigger: grab and drag a piece','Stick while dragging: rotate'].forEach((s,i)=>k.fillText(s,22,140+i*36));hudT.needsUpdate=true}
+function drawHud(){const k=hudC.getContext('2d');k.clearRect(0,0,512,256);k.fillStyle='rgba(17,17,17,.88)';k.fillRect(0,0,512,256);k.fillStyle='#ffe600';k.fillRect(0,0,512,8);k.fillStyle='#fff';k.font='700 30px "Hanken Grotesk",sans-serif';k.fillText('Layout '+(si+1)+' of 3',22,52);k.font='500 23px "Hanken Grotesk",sans-serif';k.fillText(NAMES[si].split(' · ')[1],22,88);k.fillStyle='#cfcfcb';['X next layout · Y bed '+(bedOn?'in':'out'),'A labels '+(labelsOn?'off':'on')+' · B back to the doorway','Trigger: grab and drag · stick rotates'].forEach((s,i)=>k.fillText(s,22,140+i*36));hudT.needsUpdate=true}
 drawHud();
 const ctrls=[0,1].map(i=>{const c=renderer.xr.getController(i);dolly.add(c);const g=new T.BufferGeometry().setFromPoints([new T.Vector3(0,0,0),new T.Vector3(0,0,-1)]);const line=new T.Line(g,new T.LineBasicMaterial({color:0xffe600}));line.scale.z=4;c.add(line);c.userData.line=line;
  c.addEventListener('connected',e=>{c.userData.hand=e.data.handedness;c.userData.src=e.data;if(e.data.handedness==='left')c.add(hud)});
@@ -302,13 +303,16 @@ const ctrls=[0,1].map(i=>{const c=renderer.xr.getController(i);dolly.add(c);cons
 const tmpM=new T.Matrix4();
 const ctrlRay=c=>{ray.camera=vrCam;tmpM.identity().extractRotation(c.matrixWorld);ray.ray.origin.setFromMatrixPosition(c.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(tmpM).normalize()};
 const latch={};const edge=(k,v)=>{const was=latch[k];latch[k]=v;return v&&!was};
-const head=new T.Vector3(),fwd=new T.Vector3(),Y=new T.Vector3(0,1,0);
+const head=new T.Vector3(),fwd=new T.Vector3(),Y=new T.Vector3(0,1,0),lp=new T.Vector3();let xrFrames=0;
+const recenter=()=>{dolly.rotation.set(0,PI/2,0);dolly.position.set(212,dolly.position.y,95);dolly.updateMatrixWorld(true);vrCam.updateMatrixWorld(true);vrCam.getWorldPosition(head);dolly.position.x+=212-head.x;dolly.position.z+=95-head.z};
 let last=performance.now();
-const xrInput=dt=>{const busy={};ctrls.forEach(c=>{const d=c.userData.drag;if(!d)return;busy[c.userData.hand]=true;ctrlRay(c);if(ray.ray.intersectPlane(floor,hit)){d.g.position.x=hit.x+d.ox;d.g.position.z=hit.z+d.oz;clampTo(d.g);hiBox.setFromObject(d.g)}const gp=c.userData.src&&c.userData.src.gamepad;if(gp){const ax=gp.axes[2]||0;if(edge('rot'+c.userData.hand,Math.abs(ax)>0.7)){d.g.rotation.y+=(ax>0?-1:1)*PI/4;hiBox.setFromObject(d.g)}}});
+const xrInput=dt=>{xrFrames++;if(xrFrames===30){const hy=vrCam.position.y;if(hy<0.8)dolly.position.y=(1.6-hy)*SC;recenter()}
+ if(labelsOn){vrCam.getWorldPosition(head);allLabels.forEach(l=>{l.getWorldPosition(lp);l.visible=lp.distanceTo(head)>48})}
+ const busy={};ctrls.forEach(c=>{const d=c.userData.drag;if(!d)return;busy[c.userData.hand]=true;ctrlRay(c);if(ray.ray.intersectPlane(floor,hit)){d.g.position.x=hit.x+d.ox;d.g.position.z=hit.z+d.oz;clampTo(d.g);hiBox.setFromObject(d.g)}const gp=c.userData.src&&c.userData.src.gamepad;if(gp){const ax=gp.axes[2]||0;if(edge('rot'+c.userData.hand,Math.abs(ax)>0.7)){d.g.rotation.y+=(ax>0?-1:1)*PI/4;hiBox.setFromObject(d.g)}}});
  ctrls.forEach(c=>{const src=c.userData.src;if(!src||!src.gamepad)return;const gp=src.gamepad,h=src.handedness,ax=gp.axes[2]||0,ay=gp.axes[3]||0,b4=gp.buttons[4]&&gp.buttons[4].pressed,b5=gp.buttons[5]&&gp.buttons[5].pressed;
   if(h==='left'){if(edge('X',b4))setScen((si+1)%3);if(edge('Ypress',b5))setBed(!bedOn);
    if(!busy.left&&(Math.abs(ax)>0.15||Math.abs(ay)>0.15)){vrCam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();const sp=45*dt;dolly.position.x+=(fwd.x*-ay+(-fwd.z)*ax)*sp;dolly.position.z+=(fwd.z*-ay+fwd.x*ax)*sp}}
-  if(h==='right'){if(edge('A',b4))setLabels(!labelsOn);
+  if(h==='right'){if(edge('A',b4))setLabels(!labelsOn);if(edge('B',b5))recenter();
    if(!busy.right&&edge('turn',Math.abs(ax)>0.7)){const a=(ax>0?-1:1)*PI/4;vrCam.getWorldPosition(head);const o=dolly.position.clone().sub(head);o.applyAxisAngle(Y,a);dolly.position.copy(head).add(o);dolly.rotation.y+=a}}})};
 
 const vrB=document.getElementById('vr'),vrMsg=document.getElementById('vrmsg');
@@ -316,7 +320,7 @@ let session=null;
 const vrOff=m=>{vrB.disabled=true;vrB.textContent='VR not available here';vrMsg.textContent=m};
 if(!navigator.xr)vrOff(window.isSecureContext?'This browser or this page’s frame doesn’t offer WebXR. On a Quest 3, open the page in the Meta Quest Browser.':'VR needs a secure (https) page.');
 else navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){vrOff('No VR headset found. On a Quest 3, open this page in the Meta Quest Browser.');return}vrB.disabled=false;vrB.textContent='Enter VR'}).catch(()=>vrOff('This page’s frame blocks VR on this device. Open the self-hosted copy instead.'));
-vrB.addEventListener('click',async()=>{if(session){session.end();return}try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});session=s;placeDolly();allLabels.forEach(l=>{l.material.depthTest=true});renderer.xr.setFoveation&&renderer.xr.setFoveation(1);await renderer.xr.setSession(s);vrB.textContent='Exit VR';s.addEventListener('end',()=>{allLabels.forEach(l=>{l.material.depthTest=false});session=null;vrB.textContent='Enter VR';size()})}catch(e){vrMsg.textContent='The headset refused to start VR here: '+(e&&e.message?e.message:'unknown reason')}});
+vrB.addEventListener('click',async()=>{if(session){session.end();return}try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});session=s;placeDolly();xrFrames=0;setLabels(false);allLabels.forEach(l=>{l.material.depthTest=true});renderer.xr.setFoveation&&renderer.xr.setFoveation(1);await renderer.xr.setSession(s);vrB.textContent='Exit VR';s.addEventListener('end',()=>{allLabels.forEach(l=>{l.material.depthTest=false});setLabels(true);session=null;vrB.textContent='Enter VR';size()})}catch(e){vrMsg.textContent='The headset refused to start VR here: '+(e&&e.message?e.message:'unknown reason')}});
 
 const size=()=>{if(renderer.xr.isPresenting)return;const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
 const ro=new ResizeObserver(()=>{size()});ro.observe(stage);size();go('overview',true);apply();
