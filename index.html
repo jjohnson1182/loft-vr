@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loft room in VR</title>
+<meta name="claude:search" content="A to-scale 3D and VR model of a second-floor loft media room with three furniture layouts to switch between. Walk through it in a VR headset or orbit it on a phone or computer, and drag the sofa, turtle enclosure, chairs, rug and other pieces to new spots. Like a room planner or virtual walkthrough.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededeb);--mute:light-dark(#5b5b58,#a9a9a4);--plane:light-dark(#d8d8d4,#2a2a28);--line:light-dark(#d8d8d4,#3a3a37);--acc:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:20px 0 12px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(28px,5vw,44px)}
+header p{margin:6px 0 0;color:var(--mute)}
+#vr{font:700 17px/1 "Hanken Grotesk",system-ui,sans-serif;min-height:48px;padding:0 22px;border-radius:4px;border:0;background:var(--acc);color:#111;cursor:pointer}
+#vr:disabled{background:var(--plane);color:var(--mute);cursor:default}
+#vrmsg{font-size:14px;color:var(--mute);margin:6px 0 0;max-width:38ch}
+#stage{position:relative;width:100%;height:min(66vh,640px);min-height:380px;background:var(--plane);border-radius:4px;overflow:hidden;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+#hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none;background:var(--bg);padding:2px 8px;border-radius:4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 0}
+.bar b{flex-basis:100%;font-size:14px;color:var(--mute);font-weight:500}
+.bar button{font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--acc);color:#111;border-color:var(--acc)}
+.bar button:focus-visible,#vr:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+<div class="wrap">
+<header>
+<div><h1>Loft room in VR</h1><p>Three layouts at real scale · walk through on a Quest 3 or orbit here</p></div>
+<div><button id="vr" disabled>Checking VR…</button><p id="vrmsg"></p></div>
+</header>
+<div id="stage"><div id="wait">Loading the 3D model…</div><div id="hint">Drag to orbit · pinch or scroll to zoom</div></div>
+<div class="bar" id="scen"><b>Layout</b>
+<button data-s="0" aria-pressed="true">1 · Turtle and rabbit unit under the window</button>
+<button data-s="1" aria-pressed="false">2 · 9′ enclosure on the window wall</button>
+<button data-s="2" aria-pressed="false">3 · 9′ enclosure on the sofa wall</button>
+</div>
+<div class="bar" id="views"><b>View</b>
+<button data-v="overview" aria-pressed="true">Overview</button>
+<button data-v="north" aria-pressed="false">Desk wall</button>
+<button data-v="west" aria-pressed="false">Window wall</button>
+<button data-v="south" aria-pressed="false">Sofa wall</button>
+<button data-v="east" aria-pressed="false">Door wall</button>
+<button data-v="top" aria-pressed="false">From above</button>
+<button data-v="habitat" aria-pressed="false">Turtle and rabbit unit</button>
+</div>
+<div class="bar"><b>Edit</b>
+<button id="move" aria-pressed="false">Move furniture</button>
+<button id="rot">Rotate selected 45°</button>
+<button id="reset">Reset this layout</button>
+<button id="bed" aria-pressed="false">Pull out the bed</button>
+<button id="lab" aria-pressed="true">Labels</button>
+</div>
+</div>
+
+<style>
+.facts{padding:28px 0 48px;border-top:1px solid var(--line);margin-top:20px}
+.facts h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
+.grid h3{font-size:17px;margin-bottom:6px}
+.grid ul{margin:0;padding-left:18px}
+.grid li{margin:4px 0}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:0 0 28px}
+.keys div{background:var(--plane);padding:12px 14px;border-radius:4px}
+.keys strong{display:block;font-size:18px}
+.note{color:var(--mute);font-size:14px;margin-top:20px}
+</style>
+<section class="facts"><div class="wrap">
+<h2>In the headset, you start in the doorway facing the window</h2>
+<div class="keys">
+<div><strong>Left stick</strong>walk</div>
+<div><strong>Right stick</strong>turn 45°</div>
+<div><strong>Trigger</strong>point at a piece, hold and drag it across the floor</div>
+<div><strong>Stick while dragging</strong>rotate the piece 45°</div>
+<div><strong>X button</strong>next layout</div>
+<div><strong>Y button</strong>pull the bed out or in</div>
+<div><strong>A button</strong>labels on or off</div>
+</div>
+<div class="grid">
+<div><h3>Layout 1</h3><ul><li>Turtle and rabbit unit under the window: 6′ × 2′ × 2′ enclosure on a 26″ stand, rabbit bays below</li><li>Hanging chair in the southwest corner</li><li>Sofa on the south wall, 42″–133″</li></ul></div>
+<div><h3>Layout 2</h3><ul><li>9′ × 4′ enclosure on the window wall, 64″–172″</li><li>No hanging chair</li><li>Sofa shifted east, 52″–143″</li></ul></div>
+<div><h3>Layout 3</h3><ul><li>9′ × 4′ enclosure on the south wall, centered on the TV</li><li>Sofa floating in front of it, 26″ aisle behind</li><li>Pulled out, the bed reaches the desk front</li></ul></div>
+<div><h3>What you can move</h3><ul><li>Sofa (the bed moves with it), turtle unit, rabbit, runner, hanging chair, desk chairs, side table, plant and rug</li><li>Moves are saved per layout in this browser; Reset puts a layout back</li></ul></div>
+</div>
+<p class="note">Room size, slopes, 9′ ceiling and furniture sizes come from your plan and measurements; window, outlets, vent and cabinet positions are estimated from photos.</p>
+</div></section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const stage=document.getElementById('stage');
+if(!window.THREE){document.getElementById('wait').textContent='The 3D library did not load. Reload the page to try again.';}
+else{
+const T=THREE,PI=Math.PI;
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local-floor');
+stage.prepend(renderer.domElement);
+document.getElementById('wait').remove();
+const scene=new T.Scene();
+const camera=new T.PerspectiveCamera(50,1,1,3000);
+const controls=new T.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.minDistance=30;controls.maxDistance=1100;
+scene.add(new T.HemisphereLight(0xffffff,0xb59a7a,0.75));
+scene.add(new T.AmbientLight(0xffffff,0.25));
+const sun=new T.DirectionalLight(0xffffff,0.45);sun.position.set(180,320,260);scene.add(sun);
+const mats={};
+const M=(c,o)=>{const k=c+(o||'');if(!mats[k]){mats[k]=new T.MeshLambertMaterial({color:c});if(o){mats[k].transparent=true;mats[k].opacity=o;mats[k].depthWrite=false}}return mats[k]};
+let grp=scene;
+const add=m=>{grp.add(m);return m};
+const B=(x0,x1,y0,y1,z0,z1,c,o)=>{const m=new T.Mesh(new T.BoxGeometry(x1-x0,y1-y0,z1-z0),M(c,o));m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);return add(m)};
+const C=(x,y0,y1,z,r,c,r2)=>{const m=new T.Mesh(new T.CylinderGeometry(r2??r,r,y1-y0,20),M(c));m.position.set(x,(y0+y1)/2,z);return add(m)};
+const poly=(pts,ins,c)=>{let v=pts.map(p=>new T.Vector3(...p));const n=new T.Vector3().subVectors(v[1],v[0]).cross(new T.Vector3().subVectors(v[2],v[0]));if(n.dot(new T.Vector3(...ins).sub(v[0]))<0)v=v.reverse();const a=[];for(let i=1;i<v.length-1;i++)a.push(...v[0].toArray(),...v[i].toArray(),...v[i+1].toArray());const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.computeVertexNormals();return add(new T.Mesh(g,M(c)))};
+
+const allLabels=[];
+const mk=(txt,x,y,z)=>{const c=document.createElement('canvas'),k=c.getContext('2d'),f='500 30px "Hanken Grotesk",system-ui,sans-serif';k.font=f;const w=Math.ceil(k.measureText(txt).width)+32,h=48;c.width=w;c.height=h;k.font=f;k.fillStyle='rgba(255,255,255,.94)';k.beginPath();k.roundRect?k.roundRect(1,1,w-2,h-2,8):k.rect(1,1,w-2,h-2);k.fill();k.strokeStyle='#111';k.lineWidth=2;k.stroke();k.fillStyle='#111';k.textBaseline='middle';k.fillText(txt,16,h/2+1);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(w/6.5,h/6.5,1);s.position.set(x,y,z);s.renderOrder=10;add(s);allLabels.push(s);return s};
+const labelQueue=[];const L=(...a)=>labelQueue.push([grp,a]);
+
+const WALL='#f1ede4',CEIL='#f7f6f2',TRIM='#fbfbf8',IN=[110,50,100];
+const fc=document.createElement('canvas');fc.width=512;fc.height=512;const fx=fc.getContext('2d');
+for(let i=0;i<8;i++){const sh=[88,80,94,84,76,90,82,86][i];fx.fillStyle=`rgb(${sh},${Math.round(sh*0.62)},${Math.round(sh*0.42)})`;fx.fillRect(0,i*64,512,64);fx.fillStyle='rgba(0,0,0,.35)';fx.fillRect(0,i*64,512,2);const j=(i*197)%512;fx.fillRect(j,i*64,2,64);fx.fillRect((j+256)%512,i*64,2,64)}
+const ft=new T.CanvasTexture(fc);ft.wrapS=ft.wrapT=T.RepeatWrapping;ft.repeat.set(225/96,188/56);
+const fg=new T.PlaneGeometry(225,188);fg.rotateX(-PI/2);fg.translate(112.5,0,94);
+add(new T.Mesh(fg,new T.MeshLambertMaterial({map:ft})));
+
+poly([[0,0,0],[163,0,0],[163,89.5,0],[0,89.5,0]],IN,WALL);
+poly([[0,89.5,0],[163,89.5,0],[163,108,18.5],[0,108,18.5]],IN,CEIL);
+poly([[163,0,0],[163,0,28.5],[163,108,28.5],[163,108,18.5],[163,89.5,0]],IN,WALL);
+poly([[163,0,28.5],[225,0,28.5],[225,108,28.5],[163,108,28.5]],[190,50,100],WALL);
+poly([[0,108,18.5],[225,108,18.5],[225,108,185],[0,108,185]],IN,CEIL);
+poly([[0,108,185],[225,108,185],[225,105,188],[0,105,188]],IN,CEIL);
+poly([[0,0,188],[225,0,188],[225,105,188],[0,105,188]],IN,WALL);
+poly([[0,0,0],[0,0,188],[0,105,188],[0,108,185],[0,108,18.5],[0,89.5,0]],IN,WALL);
+poly([[225,0,28.5],[225,0,54],[225,108,54],[225,108,28.5]],IN,WALL);
+poly([[225,84,54],[225,84,137],[225,108,137],[225,108,54]],IN,WALL);
+poly([[225,0,137],[225,0,188],[225,105,188],[225,108,185],[225,108,137]],IN,WALL);
+const HI=[262,40,95];
+poly([[225,0,40],[300,0,40],[300,0,150],[225,0,150]],HI,'#6e4a33');
+poly([[300,0,40],[300,0,150],[300,96,150],[300,96,40]],HI,'#e4e6ea');
+poly([[225,0,40],[300,0,40],[300,96,40],[225,96,40]],HI,'#dfe1e5');
+poly([[225,0,150],[300,0,150],[300,96,150],[225,96,150]],HI,'#dfe1e5');
+poly([[225,96,40],[300,96,40],[300,96,150],[225,96,150]],HI,'#f2f2f0');
+B(299,300,0,80,62,92,TRIM);B(299,300,0,80,112,142,TRIM);
+B(224,227,0,84,51.5,54,TRIM);B(224,227,0,84,137,139.5,TRIM);B(224,227,84,87.5,51.5,139.5,TRIM);
+B(0,0.8,0,4,30,188,TRIM);B(0,225,0,4,187.2,188,TRIM);B(224.2,225,0,4,28.5,51.5,TRIM);B(224.2,225,0,4,139.5,152,TRIM);
+
+const OAK='#c9a26d',WHITE='#f3f3f0',DARK='#2a2a2a';
+B(0,163,27.5,29,0,25.625,OAK);
+B(51.15,51.35,29,29.05,0,25.625,'#9c7a4c');B(111.75,111.95,29,29.05,0,25.625,'#9c7a4c');
+[0,44.125,104.75,148.875].forEach(x=>{B(x,x+14.125,0,27.5,0.5,23.375,WHITE);[5.5,11,16.5,22].forEach(y=>B(x+0.3,x+13.8,y-0.15,y+0.15,23.37,23.45,'#c9c9c4'));[2.75,8.25,13.75,19.25,24.75].forEach(y=>B(x+5,x+9,y+1.6,y+2.3,23.37,23.47,'#555'))});
+C(81.5,0,27.5,19,1.1,'#888');
+B(53.15,109.85,36,68,0.5,2,'#111');B(54,109,36.8,67.2,2,2.05,'#1d2430');
+B(63.5,99.5,29,32,6,10,'#1c1c1c');
+[29.1,133.9].forEach(x=>{B(x-12,x+12,34,48,8,9,'#151515');B(x-1,x+1,29,34,9,11,'#999');B(x-4,x+4,29,29.5,7,13,'#999');B(x-8,x+8,29,29.8,14,19,'#333')});
+L('65″ TV',81.5,76,6);L('Left station',29,58,22);L('Right station',134,58,22);
+
+B(163.5,225,80,83,28.5,29.6,TRIM);
+[[164.5,194],[194,223.5]].forEach(([a,b])=>{B(a,b,0,80,28.5,29.7,'#f8f8f6');B(a+4,b-4,48,74,29.7,30,'#ececea');B(a+4,b-4,6,42,29.7,30,'#ececea')});
+C(192,36,36.8,30.2,0.9,'#333');C(196,36,36.8,30.2,0.9,'#333');
+B(162.5,163,14,18,12,15,'#ffffff');B(224.5,225,46,50,44,47,'#ffffff');
+L('Closet',194,92,32);L('Doorway 83″',222,94,95);
+
+B(0,1.4,28.5,30.5,52.5,135.5,TRIM);B(0,1.6,29,30.5,53,135,TRIM);
+B(0,1.2,30.5,85,54.5,57,TRIM);B(0,1.2,30.5,85,131,133.5,TRIM);B(0,1.2,82.5,85,54.5,133.5,TRIM);
+B(0,0.6,30.5,82.5,57,131,'#cfe4ef');
+for(let y=33;y<82;y+=3)B(0.6,1,y,y+1.4,57,131,'#f4f4f1');
+L('Window',3,92,94);
+
+B(181,201,0,33,166,188,'#1d1d1f');
+B(201,225,0,34.5,152,188,'#a9ad9f');B(200,225,34.5,36,151,188,'#eeeeea');B(206,220,35.6,36.15,160,177,'#cfcfcb');C(222,36,44,168,0.6,'#aaa');
+[160,176].forEach(z=>B(200.8,201.1,4,32,z-7,z+7,'#9fa395'));
+B(213,225,54,86,154,186,'#a9ad9f');B(212,225,86,88,153,187,'#a9ad9f');B(212.8,213,57,83,155,169.6,'#9fa395');B(212.8,213,57,83,170.4,185,'#9fa395');
+C(216,0,26,143,6,'#9a9a9a');
+B(182,194,90,96,187.4,188,'#e8e8e4');for(let x=183;x<194;x+=1.5)B(x,x+0.5,91,95,187.3,187.4,'#777');
+B(205,208,96,100,187.5,188,'#d94c3d');
+L('Sink',213,48,170);L('Mini-fridge',191,42,176);L('Cover plate',207,106,184);
+
+const ceil=new T.Group();grp=ceil;
+C(112.5,98,108,100,0.6,'#a28c5c');C(112.5,95,99,100,5,'#b8b8b4');
+for(let i=0;i<5;i++){const b=new T.Mesh(new T.BoxGeometry(26,0.4,5),M('#9a9a96'));b.position.set(112.5+15*Math.cos(i*1.2566),96,100+15*Math.sin(i*1.2566));b.rotation.y=-i*1.2566;add(b)}
+[[60,100],[165,100]].forEach(([x,z])=>C(x,107.6,107.9,z,2.5,'#fffbe8'));
+grp=scene;scene.add(ceil);
+
+const items={},beds=[];
+const item=(id,fn)=>{const g=new T.Group();g.userData.item=id;grp=g;fn();grp=scene;scene.add(g);items[id]=g;return g};
+const chair=()=>{C(0,0,1.5,0,11,DARK);C(0,1.5,17,0,1,'#666');B(-9.5,9.5,17,20.5,-9,9,DARK);B(-9,9,21,40,8,10.5,DARK)};
+item('chairL',chair);item('chairR',chair);
+item('sofa',()=>{B(-45.5,45.5,0,18,-19,19,'#9b938a');B(-45.5,45.5,18,34,9,19,'#a49c93');B(-45.5,-39.5,18,26,-19,19,'#a49c93');B(39.5,45.5,18,26,-19,19,'#a49c93');B(-38.5,-0.5,18,21,-17,9,'#aaa39a');B(0.5,38.5,18,21,-17,9,'#aaa39a');L('Sofa 91″',0,44,0);
+ const bg=new T.Group();const keep=grp;grp=bg;B(-30,30,0,14,-69,-19,'#f4f1ea');B(-27.5,-7.5,14,18,-65,-57,'#ffffff');B(7.5,27.5,14,18,-65,-57,'#ffffff');L('Queen bed pulled out',0,24,-46);grp=keep;bg.visible=false;add(bg);beds.push(bg)});
+const turtle=(len,dep,name)=>()=>{const l=len/2,d=dep/2,H=dep>30?24:26;
+ B(-d,d,0,H,-l,l,'#e7e2d8');B(d-0.1,d+0.3,3,H-3,-l+1.5,-l+17,'#d6d0c3');B(d-1.5,d+0.2,3,H-3,-l+19,l-3,'#3b3a36');for(let z=-l+22;z<l-3;z+=4)B(d+0.2,d+0.5,3,H-3,z,z+0.4,'#b9b9b4');
+ B(-d+0.5,d-0.5,H,H+4,-l+0.5,l-0.5,'#8b6a43');B(-d+0.6,d-0.6,H+4,H+9,-l+0.6,0,'#5aa7c7',0.55);B(-d+0.5,d-0.5,H+4,H+10,0,l-0.5,'#9a7a52');B(-d+0.5,d-0.5,H,H+18,-l+0.5,l-0.5,'#cfe8f2',0.18);
+ const t=new T.Mesh(new T.SphereGeometry(3.2,16,10),M('#4f7a46'));t.scale.set(1.3,0.55,1);t.position.set(0,H+11,l*0.4);add(t);B(-d*0.6,d*0.6,H+19,H+20.5,l*0.25,l*0.45,'#222');L(name,0,H+30,0)};
+item('habitat',()=>{const W='#d8b98a',P='#1f1f21';
+ B(-12.5,12.5,21.75,25.25,-39.5,39.5,W);B(-12.5,12.5,25.25,26,-39.5,39.5,'#cfae7c');
+ [-39.5,-1.75,36].forEach(z=>{B(9,12.5,0,21.75,z,z+3.5,W);B(-12.5,-9,0,21.75,z,z+3.5,W);B(12.5,12.7,0,21.75,z,z+3.5,'#c0c4c8')});
+ B(-12.5,-12,0,21.75,-39.5,39.5,'#cdb084');B(-12.5,12.5,0,21.75,-39.5,-39,'#cdb084');B(-12.5,12.5,0,21.75,39,39.5,'#cdb084');
+ B(-12,12.5,0,0.75,-36,-1.75,'#b9b4aa');B(-12,12.5,0,0.75,1.75,36,'#b9b4aa');
+ B(-10,6,0.75,6.75,6,26,'#7a8fa3');B(-9.5,5.5,6.75,7.3,6.5,25.5,'#d9c77a');B(-6,6,8,16,37.4,39,'#444');B(-5.5,5.5,9,15.5,37.6,38.8,'#d9c77a');
+ B(-11,11,0.75,1,-35,-3,'#c9d9e6');B(-10,2,1,10,-30,-16,'#b98b5a');B(2,2.2,2,8,-26,-20,'#3a2a1c');C(6,1,3,-8,3.5,'#f2f2f2');
+ B(-12.1,12.1,26,26.5,-36.2,36.2,P);B(-12.1,-11.6,26.5,50.2,-36.2,36.2,P);B(-12.1,12.1,26.5,50.2,-36.2,-35.7,P);B(-12.1,12.1,26.5,50.2,35.7,36.2,P);B(-12.1,12.1,49.7,50.2,-36.2,36.2,P);
+ B(11.6,12.1,32.5,50.2,-35.7,35.7,'#cfe8f2',0.18);B(11.2,12.1,49,50.2,-35.7,35.7,'#2b2b2e');
+ B(-11.6,10.8,26.5,31.5,-35.7,35.7,'#6b4a2e');B(-11.6,10.8,31.5,32,-35.7,35.7,'#8a5a2b');B(10.9,11.7,26.5,32.5,-35.6,35.6,'#141414');
+ C(-2,31.4,32.6,-24,7.5,'#b5653d');C(-2,32.2,32.7,-24,6.6,'#5aa7c7');
+ B(-10.5,-2,31.5,36.5,21,30,'#7a5a3a');B(-10.5,-2,31.5,36.5,-33,-27,'#6f5a3e');B(-9,-3.5,31.5,35,-27.2,-26.8,'#2a1f14');B(-9,-3.5,31.5,35,20.8,21.2,'#2a1f14');
+ B(-7,1,48.2,49.7,4,34,'#3a3a3c');const tube=new T.Mesh(new T.CylinderGeometry(0.6,0.6,30,12),new T.MeshBasicMaterial({color:'#eaf2ff'}));tube.rotation.x=PI/2;tube.position.set(-3,47.6,19);add(tube);
+ [14,27].forEach(z=>{const d=new T.Mesh(new T.SphereGeometry(3,16,8,0,PI*2,0,PI/2),M('#9a9a9e'));d.rotation.x=PI;d.position.set(-3,49.6,z);add(d);const b=new T.Mesh(new T.SphereGeometry(1.6,12,8),new T.MeshBasicMaterial({color:'#ffd27a'}));b.position.set(-3,47.4,z);add(b)});
+ const glow=new T.PointLight(0xffc37a,0.6,40);glow.position.set(-3,44,20);add(glow);
+ const sh=new T.Mesh(new T.SphereGeometry(3.4,20,12),M('#5b3a1e'));sh.scale.set(1,0.6,1.3);sh.position.set(3,32.4,14);add(sh);const hd=new T.Mesh(new T.SphereGeometry(1.1,12,8),M('#6d5a2e'));hd.position.set(3.4,32.8,9);add(hd);
+ L('Turtle enclosure 6′ × 2′ × 2′',0,58,0);L('Rabbit bays',14,18,-18)});
+item('runner',()=>{B(-11.5,11.5,0,0.3,-15,15,'#7c8c6e')});
+item('rabbit',()=>{const f='#9c8a78';const b=new T.Mesh(new T.SphereGeometry(4.5,20,14),M(f));b.scale.set(1.3,0.85,0.95);b.position.set(0,4,0);add(b);const h=new T.Mesh(new T.SphereGeometry(2.6,16,12),M(f));h.position.set(4.6,6.6,0);add(h);
+ [-0.9,0.9].forEach(z=>{const e=new T.Mesh(new T.SphereGeometry(1,10,8),M('#8d7b69'));e.scale.set(0.7,3.2,0.45);e.position.set(4.1,10.6,z);e.rotation.z=0.25;add(e)});
+ const t=new T.Mesh(new T.SphereGeometry(1.3,10,8),M('#f4f1ea'));t.position.set(-5.6,4.6,0);add(t);B(4.2,5.4,6.4,7.2,-1.6,-1.3,'#222');B(4.2,5.4,6.4,7.2,1.3,1.6,'#222');});item('turtleL',turtle(108,48,'Turtle 9′ × 4′'));
+item('egg',()=>{C(0,0,1.5,0,15,'#5a4636');C(0,1.5,80,15,1.3,'#5a4636');B(-1,1,78,80.5,0,16,'#5a4636');C(0,58,78,0,0.4,'#bbb');const e=new T.Mesh(new T.SphereGeometry(16,20,14),M('#cdb68c',0.85));e.scale.set(1,1.35,1);e.position.set(0,38,0);add(e);B(-12,12,24,28,-8,8,'#e9e3d6');L('Egg chair',0,66,-6)});
+item('side',()=>{B(-11,11,0,24,-11,11,'#8a6a4a')});
+item('plant',()=>{C(0,0,12,0,6,'#6b5a4a',7);const f=new T.Mesh(new T.SphereGeometry(8,14,10),M('#4f7a46'));f.scale.set(1,2.5,1);f.position.set(0,32,0);add(f)});
+item('rug',()=>{B(-72,72,0,0.4,-54,54,'#d6c8ad');L('Rug 9′ × 12′',0,6,0)});
+
+const S=[
+{chairL:[29.1,40,0],chairR:[133.9,40,0],sofa:[87.5,169,0],habitat:[14,99.5,0],runner:[38,99.5,0],rabbit:[40,110,0.5],egg:[22,166,0],side:[148,177,0],plant:[170,180,0],rug:[120,107.6,0]},
+{chairL:[29.1,40,0],chairR:[133.9,40,0],sofa:[97.5,169,0],turtleL:[24,118,0],side:[156,177,0],plant:[174.5,180,0],rug:[120,107.6,0]},
+{chairL:[29.1,40,0],chairR:[133.9,40,0],sofa:[81.5,95,0],turtleL:[81.5,164,PI/2],side:[151,177,0],plant:[13,176,0],rug:[81.5,85,0]}
+];
+const NAMES=['Layout 1 · Turtle and rabbit unit under the window','Layout 2 · 9′ enclosure on the window wall','Layout 3 · 9′ enclosure on the sofa wall'];
+const KEY='loft-vr-layouts-v2';
+let saved=[{},{},{}];try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(j)&&j.length===3)saved=j}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+let si=0;
+const apply=()=>{for(const id in items){const d=S[si][id],g=items[id];if(!d){g.visible=false;continue}const p=saved[si][id]||d;g.visible=true;g.position.set(p[0],0,p[1]);g.rotation.y=p[2]}};
+const remember=g=>{saved[si][g.userData.item]=[+g.position.x.toFixed(1),+g.position.z.toFixed(1),+g.rotation.y.toFixed(4)];store()};
+const scBtns=[...document.querySelectorAll('#scen [data-s]')];
+const setScen=i=>{si=i;scBtns.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));select(null);apply();drawHud()};
+
+let labelsOn=true,bedOn=false;
+const setLabels=v=>{labelsOn=v;allLabels.forEach(s=>s.visible=v);document.getElementById('lab').setAttribute('aria-pressed',String(v));drawHud()};
+const setBed=v=>{bedOn=v;beds.forEach(b=>b.visible=v);document.getElementById('bed').setAttribute('aria-pressed',String(v));drawHud()};
+const makeLabels=()=>{labelQueue.forEach(([g,a])=>{grp=g;mk(...a)});grp=scene;setLabels(labelsOn)};
+(document.fonts?document.fonts.load('500 30px "Hanken Grotesk"').catch(()=>{}):Promise.resolve()).then(makeLabels);
+
+const hiBox=new T.BoxHelper(undefined,0xffd400);hiBox.visible=false;scene.add(hiBox);
+let sel=null;
+const select=g=>{sel=g;if(g){hiBox.setFromObject(g);hiBox.visible=true}else hiBox.visible=false};
+const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3();
+const pickables=()=>Object.values(items).filter(g=>g.visible);
+const pick=()=>{const hs=ray.intersectObjects(pickables(),true).filter(h=>!h.object.isSprite);if(!hs.length)return null;let o=hs[0].object;while(o&&!o.userData.item)o=o.parent;return o};
+const clampTo=g=>{g.position.x=Math.min(235,Math.max(-10,g.position.x));g.position.z=Math.min(198,Math.max(-10,g.position.z))};
+
+let moveMode=false,drag=null;
+const moveB=document.getElementById('move');
+moveB.addEventListener('click',()=>{moveMode=!moveMode;moveB.setAttribute('aria-pressed',String(moveMode));document.getElementById('hint').textContent=moveMode?'Tap a piece, then drag it along the floor':'Drag to orbit · pinch or scroll to zoom';if(!moveMode)select(null)});
+const ndc=e=>{const r=renderer.domElement.getBoundingClientRect();return new T.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1)};
+renderer.domElement.addEventListener('pointerdown',e=>{if(!moveMode)return;ray.setFromCamera(ndc(e),camera);const g=pick();select(g);if(!g)return;controls.enabled=false;ray.ray.intersectPlane(floor,hit);drag={g,ox:g.position.x-hit.x,oz:g.position.z-hit.z,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;ray.setFromCamera(ndc(e),camera);if(ray.ray.intersectPlane(floor,hit)){drag.g.position.x=hit.x+drag.ox;drag.g.position.z=hit.z+drag.oz;clampTo(drag.g);hiBox.setFromObject(drag.g)}});
+const endDrag=()=>{if(drag){remember(drag.g);drag=null}controls.enabled=true};
+renderer.domElement.addEventListener('pointerup',endDrag);renderer.domElement.addEventListener('pointercancel',endDrag);
+document.getElementById('rot').addEventListener('click',()=>{if(!sel)return;sel.rotation.y+=PI/4;remember(sel);hiBox.setFromObject(sel)});
+document.getElementById('reset').addEventListener('click',()=>{saved[si]={};store();select(null);apply()});
+document.getElementById('bed').addEventListener('click',()=>setBed(!bedOn));
+document.getElementById('lab').addEventListener('click',()=>setLabels(!labelsOn));
+scBtns.forEach(b=>b.addEventListener('click',()=>setScen(+b.dataset.s)));
+
+let tween=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fov=Math.tan(T.MathUtils.degToRad(25));
+const VIEWS={north:{t:[113.9,50,0],w:228,h:110,m:230,d:[0,0.35,1]},west:{t:[0,50,94],w:188,h:110,m:262,d:[1,0.35,0]},south:{t:[112.5,50,188],w:225,h:110,m:230,d:[0,0.35,-1]},east:{t:[225,50,94],w:188,h:110,m:262,d:[-1,0.35,0]}};
+const goal=n=>{const a=camera.aspect;if(VIEWS[n]){const v=VIEWS[n],dist=Math.max(v.m,(v.h/2+10)/fov,(v.w/2+12)/(fov*a));return{t:new T.Vector3(...v.t),p:new T.Vector3(...v.t).addScaledVector(new T.Vector3(...v.d).normalize(),dist)}}
+if(n==='habitat'){const D=Math.max(1,0.9/a);return{t:new T.Vector3(16,24,99.5),p:new T.Vector3(16+100*D,54,99.5+18*D)}}
+if(n==='top'){const D=Math.max(118/fov,142/(fov*a));return{t:new T.Vector3(113,0,94),p:new T.Vector3(113,D,94.05)}}
+const t=new T.Vector3(112,28,94),d=new T.Vector3(1,0.95,1.15).normalize();return{t,p:t.clone().addScaledVector(d,340*Math.max(1,1.15/a))}};
+const go=(n,instant)=>{const g=goal(n);if(instant||reduce){camera.position.copy(g.p);controls.target.copy(g.t);controls.update();return}tween={p0:camera.position.clone(),t0:controls.target.clone(),g,s:performance.now()}};
+const vBtns=[...document.querySelectorAll('#views [data-v]')];
+vBtns.forEach(b=>b.addEventListener('click',()=>{vBtns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));go(b.dataset.v)}));
+controls.addEventListener('start',()=>{tween=null});
+
+const SC=39.37;
+const dolly=new T.Group();dolly.scale.setScalar(SC);scene.add(dolly);
+const vrCam=new T.PerspectiveCamera(70,1,0.05,100);dolly.add(vrCam);
+const placeDolly=()=>{dolly.position.set(212,0,95);dolly.rotation.set(0,PI/2,0)};placeDolly();
+const hudC=document.createElement('canvas');hudC.width=512;hudC.height=256;const hudT=new T.CanvasTexture(hudC);
+const hud=new T.Mesh(new T.PlaneGeometry(0.2,0.1),new T.MeshBasicMaterial({map:hudT,transparent:true}));hud.position.set(0,0.09,-0.06);hud.rotation.x=-0.5;
+function drawHud(){const k=hudC.getContext('2d');k.clearRect(0,0,512,256);k.fillStyle='rgba(17,17,17,.88)';k.fillRect(0,0,512,256);k.fillStyle='#ffe600';k.fillRect(0,0,512,8);k.fillStyle='#fff';k.font='700 30px "Hanken Grotesk",sans-serif';k.fillText('Layout '+(si+1)+' of 3',22,52);k.font='500 23px "Hanken Grotesk",sans-serif';k.fillText(NAMES[si].split(' · ')[1],22,88);k.fillStyle='#cfcfcb';['X next layout · Y bed '+(bedOn?'in':'out')+' · A labels','Trigger: grab and drag a piece','Stick while dragging: rotate'].forEach((s,i)=>k.fillText(s,22,140+i*36));hudT.needsUpdate=true}
+drawHud();
+const ctrls=[0,1].map(i=>{const c=renderer.xr.getController(i);dolly.add(c);const g=new T.BufferGeometry().setFromPoints([new T.Vector3(0,0,0),new T.Vector3(0,0,-1)]);const line=new T.Line(g,new T.LineBasicMaterial({color:0xffe600}));line.scale.z=4;c.add(line);c.userData.line=line;
+ c.addEventListener('connected',e=>{c.userData.hand=e.data.handedness;c.userData.src=e.data;if(e.data.handedness==='left')c.add(hud)});
+ c.addEventListener('disconnected',()=>{c.userData.src=null;if(hud.parent===c)c.remove(hud)});
+ c.addEventListener('selectstart',()=>{ctrlRay(c);const g=pick();if(!g)return;select(g);ray.ray.intersectPlane(floor,hit);c.userData.drag={g,ox:g.position.x-hit.x,oz:g.position.z-hit.z}});
+ c.addEventListener('selectend',()=>{if(c.userData.drag){remember(c.userData.drag.g);c.userData.drag=null}});
+ return c});
+const tmpM=new T.Matrix4();
+const ctrlRay=c=>{ray.camera=vrCam;tmpM.identity().extractRotation(c.matrixWorld);ray.ray.origin.setFromMatrixPosition(c.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(tmpM).normalize()};
+const latch={};const edge=(k,v)=>{const was=latch[k];latch[k]=v;return v&&!was};
+const head=new T.Vector3(),fwd=new T.Vector3(),Y=new T.Vector3(0,1,0);
+let last=performance.now();
+const xrInput=dt=>{const busy={};ctrls.forEach(c=>{const d=c.userData.drag;if(!d)return;busy[c.userData.hand]=true;ctrlRay(c);if(ray.ray.intersectPlane(floor,hit)){d.g.position.x=hit.x+d.ox;d.g.position.z=hit.z+d.oz;clampTo(d.g);hiBox.setFromObject(d.g)}const gp=c.userData.src&&c.userData.src.gamepad;if(gp){const ax=gp.axes[2]||0;if(edge('rot'+c.userData.hand,Math.abs(ax)>0.7)){d.g.rotation.y+=(ax>0?-1:1)*PI/4;hiBox.setFromObject(d.g)}}});
+ ctrls.forEach(c=>{const src=c.userData.src;if(!src||!src.gamepad)return;const gp=src.gamepad,h=src.handedness,ax=gp.axes[2]||0,ay=gp.axes[3]||0,b4=gp.buttons[4]&&gp.buttons[4].pressed,b5=gp.buttons[5]&&gp.buttons[5].pressed;
+  if(h==='left'){if(edge('X',b4))setScen((si+1)%3);if(edge('Ypress',b5))setBed(!bedOn);
+   if(!busy.left&&(Math.abs(ax)>0.15||Math.abs(ay)>0.15)){vrCam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();const sp=45*dt;dolly.position.x+=(fwd.x*-ay+(-fwd.z)*ax)*sp;dolly.position.z+=(fwd.z*-ay+fwd.x*ax)*sp}}
+  if(h==='right'){if(edge('A',b4))setLabels(!labelsOn);
+   if(!busy.right&&edge('turn',Math.abs(ax)>0.7)){const a=(ax>0?-1:1)*PI/4;vrCam.getWorldPosition(head);const o=dolly.position.clone().sub(head);o.applyAxisAngle(Y,a);dolly.position.copy(head).add(o);dolly.rotation.y+=a}}})};
+
+const vrB=document.getElementById('vr'),vrMsg=document.getElementById('vrmsg');
+let session=null;
+const vrOff=m=>{vrB.disabled=true;vrB.textContent='VR not available here';vrMsg.textContent=m};
+if(!navigator.xr)vrOff(window.isSecureContext?'This browser or this page’s frame doesn’t offer WebXR. On a Quest 3, open the page in the Meta Quest Browser.':'VR needs a secure (https) page.');
+else navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){vrOff('No VR headset found. On a Quest 3, open this page in the Meta Quest Browser.');return}vrB.disabled=false;vrB.textContent='Enter VR'}).catch(()=>vrOff('This page’s frame blocks VR on this device. Open the self-hosted copy instead.'));
+vrB.addEventListener('click',async()=>{if(session){session.end();return}try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});session=s;placeDolly();allLabels.forEach(l=>{l.material.depthTest=true});renderer.xr.setFoveation&&renderer.xr.setFoveation(1);await renderer.xr.setSession(s);vrB.textContent='Exit VR';s.addEventListener('end',()=>{allLabels.forEach(l=>{l.material.depthTest=false});session=null;vrB.textContent='Enter VR';size()})}catch(e){vrMsg.textContent='The headset refused to start VR here: '+(e&&e.message?e.message:'unknown reason')}});
+
+const size=()=>{if(renderer.xr.isPresenting)return;const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
+const ro=new ResizeObserver(()=>{size()});ro.observe(stage);size();go('overview',true);apply();
+
+renderer.setAnimationLoop(now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(renderer.xr.isPresenting){xrInput(dt);ceil.visible=true;ctrls.forEach(c=>{c.visible=!!c.userData.src});renderer.render(scene,vrCam);return}
+ if(tween){const k=Math.min(1,(now-tween.s)/700),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;camera.position.lerpVectors(tween.p0,tween.g.p,e);controls.target.lerpVectors(tween.t0,tween.g.t,e);if(k>=1)tween=null}
+ ctrls.forEach(c=>{c.visible=false});controls.update();ceil.visible=camera.position.y<107;renderer.render(scene,camera)});
+}
+}
+</script>
+</body>
+</html>
